@@ -1,0 +1,54 @@
+name: Build Celosia Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'PS2Recomp/**'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK and NDK
+        run: |
+          sdkmanager --install \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "ndk;28.2.13676358" \
+            "cmake;3.22.1"
+          yes | sdkmanager --licenses
+
+      - name: Install Gradle 8.9
+        run: |
+          curl -L https://services.gradle.org/distributions/gradle-8.9-bin.zip -o gradle.zip
+          unzip -q gradle.zip -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.9/bin" >> "$GITHUB_PATH"
+
+      - name: Generate Gradle Wrapper
+        working-directory: PS2Recomp/android
+        run: gradle wrapper --gradle-version 8.9
+
+      - name: Build Android APK
+        working-directory: PS2Recomp/android
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Celosia-Android-APK
+          path: PS2Recomp/android/app/build/outputs/apk/release/*.apk
