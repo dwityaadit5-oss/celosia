@@ -18,7 +18,7 @@
 #include <chrono>
 #include <iostream>
 #include <stdexcept>
-#if !defined(__vita__)
+#if !defined(__vita__) && !defined(__ANDROID__)
 #include <execinfo.h>
 #endif
 
@@ -143,7 +143,7 @@ void EeScheduler::reset(uint8_t *rdram, const R5900Context &mainContext)
         m_xferReturn = !(xfer && xfer[0] == '0');
         m_xferThrowDepth = 0;
         m_clock.transferred = false;
-#if !defined(__vita__)
+#if !defined(__vita__) && !defined(__ANDROID__)
         m_xferAudit = std::getenv("PS2X_XFER_AUDIT") != nullptr;
 #endif
         const char *gate = std::getenv("PS2X_EE_GATE");
@@ -491,7 +491,7 @@ bool EeScheduler::checkpointDue(uint32_t cycles) noexcept
 
 bool EeScheduler::checkpointSlow() noexcept
 {
-#if !defined(__vita__)
+#if !defined(__vita__) && !defined(__ANDROID__)
     // PS2X_XFER_AUDIT=1: guest code ran after a thread switch made by
     // returning, before the dispatcher took over: a host frame on the way
     // went on after its guest call instead of returning or rethrowing
